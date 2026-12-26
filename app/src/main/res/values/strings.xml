@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">大肥鱼提权助手</string>
+    <string name="acc_desc">自动点击目标应用的安装/授权按钮</string>
+</resources>
