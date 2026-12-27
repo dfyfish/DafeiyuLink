@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>大肥鱼提权助手</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --card:#ffffff;
+    --ink:#1b1d21;
+    --sub:#6b7078;
+    --faint:#9aa0a8;
+    --line:#eceef2;
+    --blue:#3478f6;
+    --green:#1e9e57;
+    --amber:#c27a00;
+    --red:#d9342b;
+    --mono:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden;user-select:none;}
+  .app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 0 82px;background:var(--bg);}
+
+  /* 顶部标题 */
+  .hero{padding:22px 20px 12px;}
+  .hero h1{font-size:28px;font-weight:450;margin:0;letter-spacing:.2px;}
+
+  /* 卡片 */
+  .card{
+    background:var(--card);border-radius:24px;padding:18px 20px;
+    margin:0 14px 12px;box-shadow:0 1px 2px #00000008;
+  }
+
+  /* 状态卡 */
+  .status-card{display:flex;align-items:center;gap:14px;cursor:pointer;}
+  .status-card .ic{
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:#f2f3f5;color:var(--ink);flex:none;
+  }
+  .status-card .title{font-size:18px;font-weight:500;}
+  .status-card .desc{font-size:13px;color:var(--sub);margin-top:2px;}
+
+  /* 信息行 */
+  .info-row{display:flex;align-items:flex-start;gap:16px;padding:13px 0;}
+  .info-row + .info-row{border-top:1px solid var(--line);}
+  .info-row .ic{
+    width:30px;height:30px;display:grid;place-items:center;flex:none;margin-top:1px;
+    color:var(--ink);
+  }
+  .info-row .ic svg{width:22px;height:22px;display:block;}
+  .info-row .k{font-size:15px;font-weight:500;}
+  .info-row .v{font-size:13px;color:var(--sub);margin-top:3px;font-family:var(--mono);line-height:1.55;word-break:break-all;}
+
+  /* 可点击行 */
+  .link-row{display:flex;align-items:center;justify-content:space-between;}
+  .link-row .arrow{color:#b7bcc4;font-size:20px;}
+
+  /* 按钮 */
+  .btn{
+    width:100%;padding:15px;border-radius:16px;border:none;cursor:pointer;
+    font-size:15px;font-weight:600;color:#fff;background:var(--blue);
+  }
+  .btn:disabled{opacity:.35;}
+  .btn.ghost{background:#f2f3f5;color:var(--ink);}
+  .btn.red{background:var(--red);}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+
+  /* 授权行 */
+  .auth-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;}
+  .auth-row + .auth-row{border-top:1px solid var(--line);}
+  .auth-row .left{display:flex;align-items:center;gap:14px;}
+  .auth-row .ic{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:#f2f3f5;flex:none;color:var(--ink);
+  }
+  .auth-row .ic svg{width:20px;height:20px;}
+  .auth-row .name{font-size:14.5px;font-weight:500;}
+  .auth-row .desc{font-size:11.5px;color:var(--sub);margin-top:2px;}
+  .status{font-size:11px;font-weight:650;padding:4px 10px;border-radius:9px;font-family:var(--mono);}
+  .status.ok{color:var(--green);background:#e8f7ee;}
+  .status.warn{color:var(--amber);background:#fff4e0;}
+  .status.danger{color:var(--red);background:#feecec;}
+
+  /* 开关 */
+  .sw{width:46px;height:26px;border-radius:999px;background:#d9dce1;position:relative;flex:none;transition:.2s;}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #00000033;transition:.2s;}
+  .sw.on{background:var(--green);}
+  .sw.on::after{left:22px;}
+
+  /* 输入框 */
+  .pkg-box{display:flex;gap:8px;margin-top:8px;}
+  .pkg-box input{
+    flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);
+    background:#fafbfc;color:var(--ink);font-family:var(--mono);font-size:12px;outline:none;
+  }
+  .pkg-box button{
+    padding:11px 14px;border-radius:12px;border:none;background:#f2f3f5;
+    color:var(--ink);font-weight:600;font-size:12px;
+  }
+
+  /* 日志 */
+  .log{
+    background:#0f1115;border-radius:16px;padding:12px;margin:0 14px 12px;
+    font-family:var(--mono);font-size:10.5px;line-height:1.6;color:#a7f3d0;
+    height:150px;overflow:auto;white-space:pre-wrap;
+  }
+  .log .info{color:#93c5fd;}
+  .log .ok{color:#86efac;}
+  .log .warn{color:#fde68a;}
+  .log .err{color:#fca5a5;}
+  .log .dim{color:#94a3b8;}
+
+  /* 底部导航 */
+  footer{
+    position:fixed;left:0;right:0;bottom:0;z-index:100;
+    background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  }
+  .nav{max-width:520px;margin:0 auto;display:flex;}
+  .nav div{
+    flex:1;text-align:center;padding:10px 0 13px;font-size:11px;
+    color:var(--faint);font-weight:500;
+  }
+  .nav div.active{color:var(--blue);}
+  .page{display:none;} .page.active{display:block;}
+
+  /* 弹窗 */
+  .overlay{
+    position:fixed;inset:0;background:#00000066;backdrop-filter:blur(4px);
+    z-index:200;display:none;align-items:center;justify-content:center;padding:22px;
+  }
+  .overlay.show{display:flex;}
+  .dialog{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;}
+  .dialog h3{margin:0 0 8px;font-size:17px;font-weight:500;}
+  .dialog p{margin:0 0 16px;font-size:13px;color:var(--sub);line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 主页 -->
+  <section class="page active" id="pageHome">
+    <div class="hero"><h1>大肥鱼提权助手</h1></div>
+
+    <!-- 状态卡 -->
+    <div class="card status-card" id="statusCard">
+      <div class="ic">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="12" y1="16" x2="12" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title" id="mainStatus">未安装</div>
+        <div class="desc" id="subStatus">点击授权</div>
+      </div>
+    </div>
+
+    <!-- 设备信息 -->
+    <div class="card">
+      <div class="info-row">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/>
+            <line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>
+          </svg>
+        </div>
+        <div><div class="k">管理器版本</div><div class="v">v14.2 (32744-32513)</div></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8"/>
+            <line x1="9" y1="2" x2="9" y2="4"/><line x1="15" y1="2" x2="15" y2="4"/>
+            <line x1="9" y1="20" x2="9" y2="22"/><line x1="15" y1="20" x2="15" y2="22"/>
+          </svg>
+        </div>
+        <div><div class="k">内核版本</div><div class="v">4.19.191+</div></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>
+          </svg>
+        </div>
+        <div><div class="k">设备型号</div><div class="v">vivo Y35</div></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a9 9 0 0 1 9 9v3a9 9 0 0 1-9 9 9 9 0 0 1-9-9v-3a9 9 0 0 1 9-9z"/>
+            <path d="M8 12a4 4 0 0 1 8 0"/><line x1="12" y1="12" x2="12" y2="18"/>
+          </svg>
+        </div>
+        <div><div class="k">系统指纹</div><div class="v">vivo/PD2230/PD2230:13/<br>TP1A.220624.014/<br>compiler11121043:user/release-keys</div></div>
+      </div>
+    </div>
+
+    <!-- SELinux / Seccomp -->
+    <div class="card">
+      <div class="info-row">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div><div class="k">SELinux 状态</div><div class="v" id="selinuxVal">强制执行</div></div>
+      </div>
+      <div class="info-row">
+        <div class="ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/>
+            <line x1="4" y1="17" x2="12" y2="17"/>
+          </svg>
+        </div>
+        <div><div class="k">Seccomp 状态</div><div class="v">过滤模式</div></div>
+      </div>
+    </div>
+
+    <!-- 操作 -->
+    <div class="card">
+      <button class="btn" id="runBtn" disabled>需先完成授权</button>
+      <div class="btn-row">
+        <button class="btn ghost" id="softRebootBtn" disabled>软重启</button>
+        <button class="btn red" id="hardRebootBtn" disabled>硬重启</button>
+      </div>
+    </div>
+
+    <!-- 支持/了解 -->
+    <div class="card">
+      <div class="info-row link-row">
+        <div style="display:flex;gap:16px;align-items:center;">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>
+            </svg>
+          </div>
+          <div><div class="k">支持开发</div><div class="v">大肥鱼提权助手保持免费</div></div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="info-row link-row">
+        <div style="display:flex;gap:16px;align-items:center;">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2V5z"/>
+              <path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2V5z"/>
+            </svg>
+          </div>
+          <div><div class="k">了解 KernelSU</div><div class="v">了解如何安装以及如何开发模块</div></div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div class="log" id="log">等待操作...</div>
+  </section>
+
+  <!-- 超级用户 -->
+  <section class="page" id="pageSu">
+    <div class="hero"><h1>超级用户</h1></div>
+
+    <div class="card">
+      <div class="auth-row">
+        <div class="left">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/>
+            </svg>
+          </div>
+          <div><div class="name">Shizuku 服务</div><div class="desc" id="shizukuVal">未检测</div></div>
+        </div>
+        <span class="status warn" id="shizukuPerm">未授权</span>
+      </div>
+      <button class="btn" id="shizukuBtn" style="margin-top:8px;">申请 Shizuku 授权</button>
+    </div>
+
+    <div class="card">
+      <div class="auth-row">
+        <div class="left">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/><path d="M8 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div><div class="name">无障碍服务</div><div class="desc" id="a11yVal">未检测</div></div>
+        </div>
+        <span class="status warn" id="a11yPerm">未授权</span>
+      </div>
+      <button class="btn ghost" id="a11yBtn" style="margin-top:8px;">打开无障碍设置</button>
+    </div>
+  </section>
+
+  <!-- 模块 -->
+  <section class="page" id="pageMod">
+    <div class="hero"><h1>模块</h1></div>
+    <div class="card">
+      <div class="auth-row"><div class="left"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg></div><div><div class="name">Zygisk Next</div><div class="desc">zygote 注入</div></div></div><div class="sw on"></div></div>
+      <div class="auth-row"><div class="left"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/></svg></div><div><div class="name">Shamiko</div><div class="desc">隐藏挂载痕迹</div></div></div><div class="sw on"></div></div>
+      <div class="auth-row"><div class="left"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></div><div><div class="name">LSPosed</div><div class="desc">框架</div></div></div><div class="sw"></div></div>
+      <div class="auth-row"><div class="left"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="12" y2="17"/></svg></div><div><div class="name">Systemless Hosts</div><div class="desc">hosts 挂载</div></div></div><div class="sw"></div></div>
+      <div class="auth-row"><div class="left"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/></svg></div><div><div class="name">Busybox</div><div class="desc">工具集</div></div></div><div class="sw"></div></div>
+    </div>
+  </section>
+
+  <!-- 设置 -->
+  <section class="page" id="pageSet">
+    <div class="hero"><h1>设置</h1></div>
+    <div class="card">
+      <div class="info-row" style="display:block;">
+        <div class="k">目标应用包名</div>
+        <div class="pkg-box">
+          <input id="pkgInput" value="com.fake.kernelsu" placeholder="com.fake.kernelsu">
+          <button id="savePkgBtn">保存</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <button class="btn red" id="clearDataBtn">清除本地数据</button>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="nav">
+    <div class="active" data-page="pageHome">主页</div>
+    <div data-page="pageSu">超级用户</div>
+    <div data-page="pageMod">模块</div>
+    <div data-page="pageSet">设置</div>
+  </div>
+</footer>
+
+<div class="overlay" id="gateOverlay">
+  <div class="dialog">
+    <h3>需要先授权</h3>
+    <p id="gateMsg">必须完成 Shizuku/ADB 授权和无障碍服务授权，才能执行提权。</p>
+    <button class="btn" id="gateGoBtn">去授权</button>
+    <button class="btn ghost" id="gateCancelBtn" style="margin-top:8px;">取消</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const K_ROOT='dfy_v142_rooted';
+  const K_PKG='dfy_v142_pkg';
+  const S={running:false,rooted:false,timer:null};
+  const $=id=>document.getElementById(id);
+
+  const el={
+    mainStatus:$('mainStatus'),subStatus:$('subStatus'),
+    runBtn:$('runBtn'),softRebootBtn:$('softRebootBtn'),hardRebootBtn:$('hardRebootBtn'),
+    log:$('log'),selinuxVal:$('selinuxVal'),
+    shizukuVal:$('shizukuVal'),shizukuPerm:$('shizukuPerm'),
+    a11yVal:$('a11yVal'),a11yPerm:$('a11yPerm'),
+    pkgInput:$('pkgInput'),gateOverlay:$('gateOverlay'),gateMsg:$('gateMsg')
+  };
+
+  function ts(){const d=new Date(),p=(n,l=2)=>String(n).padStart(l,'0');return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`;}
+  function log(t,c){const s=document.createElement('span');if(c)s.className=c;s.textContent=`[${ts()}] ${t}\n`;el.log.appendChild(s);el.log.scrollTop=el.log.scrollHeight;}
+  function clearLog(){el.log.textContent='';}
+  function save(k,v){try{localStorage.setItem(k,v?'1':'0');}catch(e){}}
+
+  let shOk=false,a11yOk=false,autoLaunched=false;
+  const sh=window.Shizuku||window.ShizukuBridge;
+  const ab=window.AndroidBridge||window.NativeBridge;
+
+  function gatePassed(){return shOk&&a11yOk;}
+
+  function render(){
+    el.shizukuPerm.textContent=shOk?'已授权':'未授权';
+    el.shizukuPerm.className='status '+(shOk?'ok':'warn');
+    el.a11yPerm.textContent=a11yOk?'已授权':'未授权';
+    el.a11yPerm.className='status '+(a11yOk?'ok':'warn');
+
+    if(S.running)return;
+
+    if(S.rooted){
+      el.runBtn.disabled=true;el.runBtn.textContent='已提权（锁定）';
+      el.mainStatus.textContent='工作中';
+      el.subStatus.textContent='临时 Root 生效，仅软/硬重启清除';
+      el.selinuxVal.textContent='Permissive (模拟)';
+      el.softRebootBtn.disabled=false;el.hardRebootBtn.disabled=false;
+    }else if(!gatePassed()){
+      el.runBtn.disabled=true;el.runBtn.textContent='需先完成授权';
+      el.mainStatus.textContent='未安装';
+      el.subStatus.textContent='点击授权';
+      el.selinuxVal.textContent='强制执行';
+      el.softRebootBtn.disabled=true;el.hardRebootBtn.disabled=true;
+    }else{
+      el.runBtn.disabled=false;el.runBtn.textContent='执行内核 RW 提权';
+      el.mainStatus.textContent='工作中 <GKI>';
+      el.subStatus.textContent='授权已通过，可执行提权或自动拉起假面具';
+      el.selinuxVal.textContent='强制执行';
+      el.softRebootBtn.disabled=true;el.hardRebootBtn.disabled=true;
+    }
+    autoLaunchTarget();
+  }
+
+  function autoLaunchTarget(){
+    if(autoLaunched||!gatePassed())return;
+    const pkg=el.pkgInput.value.trim()||'com.fake.kernelsu';
+    if(!pkg)return;
+    if(ab&&typeof ab.launchApp==='function'){
+      const ok=ab.launchApp(pkg);
+      if(ok){
+        autoLaunched=true;
+        log('[+] 已自动拉起目标应用: '+pkg,'ok');
+        setTimeout(()=>{
+          if(ab&&typeof ab.isAppForeground==='function'){
+            const fg=ab.isAppForeground(pkg);
+            if(fg){S.rooted=true;save(K_ROOT,true);render();log('[+] 目标应用已在前台，状态切换为：工作中','ok');}
+            else{log('[*] 目标已拉起，请确认是否已工作','info');}
+          }
+        },1500);
+      }else{log('[!] 自动拉起失败，请检查包名: '+pkg,'warn');}
+    }else{log('[!] 当前容器无 launchApp 原生桥接','warn');}
+  }
+
+  const steps=[
+    ['[*] kernel RW cred overwrite','dim'],
+    ['[+] open /proc/kallsyms (restricted)','info'],
+    ['[+] leak task_struct','cyan'],
+    ['[+] leak cred','cyan'],
+    ['[*] probe /dev/kmem rw path ...','info'],
+    ['[+] kernel read/write primitive ready','ok'],
+    ['[*] read cred.uid ... 2000','info'],
+    ['[*] write cred.uid = 0','dim'],
+    ['[*] write cred.euid = 0','dim'],
+    ['[+] refresh credential cache','ok'],
+    ['[+] uid=0 acquired','ok'],
+    ['[!] locked, only soft/hard reboot can clear','warn']
+  ];
+
+  function run(){
+    if(S.running||S.rooted)return;
+    if(!gatePassed()){
+      el.gateMsg.textContent=(shOk?'':'Shizuku/ADB 未授权；')+(a11yOk?'':'无障碍未授权；')+'请先完成授权再提权。';
+      el.gateOverlay.classList.add('show');
+      log('[!] 未完成授权，禁止提权','warn');
+      return;
+    }
+    S.running=true;
+    el.runBtn.disabled=true;el.softRebootBtn.disabled=true;el.hardRebootBtn.disabled=true;
+    clearLog();
+    el.mainStatus.textContent='提权中';
+    let i=0;
+    S.timer=setInterval(()=>{
+      log(steps[i][0],steps[i][1]);
+      i++;
+      if(i>=steps.length){
+        clearInterval(S.timer);S.timer=null;S.running=false;
+        save(K_ROOT,true);
+        document.querySelectorAll('.sw').forEach(t=>t.classList.add('on'));
+        render();
+        log('[+] 提权完成并锁定','ok');
+      }
+    },360);
+  }
+
+  function reset(reason){
+    if(S.timer){clearInterval(S.timer);S.timer=null;S.running=false;}
+    save(K_ROOT,false);S.rooted=false;render();clearLog();
+    log('[+] '+reason,'ok');
+  }
+
+  el.runBtn.addEventListener('click',run);
+  el.softRebootBtn.addEventListener('click',()=>{if(!S.running)reset('软重启完成，临时 Root 已清除');});
+  el.hardRebootBtn.addEventListener('click',()=>{if(!S.running)reset('硬重启完成，临时 Root 已清除');});
+  $('statusCard').addEventListener('click',()=>{if(!gatePassed())document.querySelector('.nav div[data-page="pageSu"]').click();});
+
+  $('gateGoBtn').addEventListener('click',()=>{el.gateOverlay.classList.remove('show');document.querySelector('.nav div[data-page="pageSu"]').click();});
+  $('gateCancelBtn').addEventListener('click',()=>el.gateOverlay.classList.remove('show'));
+
+  function verifyShizuku(){
+    if(!sh||typeof sh.pingBinder!=='function'){
+      el.shizukuVal.textContent='无 JS Bridge';
+      shOk=false;render();return;
+    }
+    const alive=sh.pingBinder();
+    el.shizukuVal.textContent=alive?'Binder 存活':'Binder 未运行';
+    if(!alive){shOk=false;render();return;}
+    if(typeof sh.hasPerm==='function'){shOk=!!sh.hasPerm();render();}
+  }
+  verifyShizuku();
+  setInterval(verifyShizuku,2000);
+
+  $('shizukuBtn').addEventListener('click',()=>{
+    if(!sh||typeof sh.requestPermission!=='function'){
+      log('[!] 无 Shizuku JS Bridge','warn');return;
+    }
+    if(typeof sh.pingBinder==='function'&&!sh.pingBinder()){
+      log('[!] Shizuku 服务未运行，请先启动','warn');return;
+    }
+    sh.requestPermission();
+  });
+
+  function syncA11y(){
+    if(!ab||typeof ab.isAccessibilityEnabled!=='function'){
+      a11yOk=false;el.a11yVal.textContent='无 JS Bridge';render();return;
+    }
+    const now=ab.isAccessibilityEnabled();
+    a11yOk=!!now;
+    el.a11yVal.textContent=now?'已开启':'未开启';
+    render();
+  }
+  syncA11y();
+  setInterval(syncA11y,1500);
+
+  $('a11yBtn').addEventListener('click',()=>{
+    if(ab&&typeof ab.openAccessibility==='function'){
+      ab.openAccessibility();log('[*] 已打开无障碍设置','info');
+    }else{log('[!] 无无障碍 JS Bridge','warn');}
+  });
+
+  window.onShizukuResult=function(ok){
+    shOk=!!ok;render();
+    log(ok?'[+] Shizuku 授权成功':'[!] Shizuku 授权被拒绝',ok?'ok':'warn');
+  };
+
+  const savedPkg=localStorage.getItem(K_PKG);
+  el.pkgInput.value=savedPkg||'com.fake.kernelsu';
+  $('savePkgBtn').addEventListener('click',()=>{
+    const p=el.pkgInput.value.trim();
+    if(!p){log('[!] 包名不能为空','warn');return;}
+    try{localStorage.setItem(K_PKG,p);}catch(e){}
+    autoLaunched=false;
+    log('[+] 已保存目标包名: '+p,'ok');
+  });
+
+  document.querySelectorAll('.sw').forEach(t=>{
+    t.addEventListener('click',()=>t.classList.toggle('on'));
+  });
+
+  document.querySelectorAll('.nav div').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.nav div').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById(tab.dataset.page).classList.add('active');
+    });
+  });
+
+  $('clearDataBtn').addEventListener('click',()=>{
+    if(!confirm('确定清除所有本地数据？'))return;
+    try{localStorage.clear();}catch(e){}
+    shOk=false;a11yOk=false;S.rooted=false;autoLaunched=false;
+    render();log('[+] 本地数据已清除','ok');
+  });
+
+  const wasRooted=localStorage.getItem(K_ROOT)==='1';
+  if(wasRooted){S.rooted=true;}
+  render();
+  log('[+] 大肥鱼提权助手 v14.2 就绪','ok');
+  log('[*] 默认目标包名: com.fake.kernelsu','info');
+})();
+</script>
+</body>
+</html>
